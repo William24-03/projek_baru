@@ -120,7 +120,7 @@ class _UserOrdersPageState extends State<UserOrdersPage> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  'Pesanan #${order.id}',
+                                  'Pesanan ${order.userName}',
                                   style: const TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,

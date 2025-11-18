@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../services/order_service.dart';
 import '../models/order.dart';
 
@@ -51,6 +52,17 @@ class _AdminOrdersPageState extends State<AdminOrdersPage> {
     }
   }
 
+  Future<void> _openLocation(double latitude, double longitude) async {
+    final url = 'https://www.google.com/maps/search/?api=1&query=$latitude,$longitude';
+    if (await canLaunch(url)) {
+      await launch(url);
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not open maps')),
+      );
+    }
+  }
+
   Color _getStatusColor(String status) {
     switch (status) {
       case 'pending':
@@ -74,6 +86,10 @@ class _AdminOrdersPageState extends State<AdminOrdersPage> {
       appBar: AppBar(
         title: const Text('Manage Orders'),
         backgroundColor: const Color(0xFF27AE60),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.pop(context),
+        ),
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -97,7 +113,7 @@ class _AdminOrdersPageState extends State<AdminOrdersPage> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  'Order #${order.id}',
+                                  'Pesanan dari ${order.userName}',
                                   style: const TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
@@ -129,6 +145,26 @@ class _AdminOrdersPageState extends State<AdminOrdersPage> {
                             Text(
                               'Date: ${order.orderDate.day}/${order.orderDate.month}/${order.orderDate.year}',
                             ),
+                            if (order.deliveryMethod == 'delivery') ...[
+                              const SizedBox(height: 8),
+                              const Text(
+                                'Delivery Info:',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                              if (order.address != null) Text('Address: ${order.address}'),
+                              if (order.latitude != null && order.longitude != null) ...[
+                                const SizedBox(height: 4),
+                                ElevatedButton.icon(
+                                  onPressed: () => _openLocation(order.latitude!, order.longitude!),
+                                  icon: const Icon(Icons.location_on),
+                                  label: const Text('View Location'),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.blue,
+                                    foregroundColor: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ],
                             const SizedBox(height: 8),
                             const Text(
                               'Items:',
@@ -149,12 +185,22 @@ class _AdminOrdersPageState extends State<AdminOrdersPage> {
                                 color: Color(0xFF27AE60),
                               ),
                             ),
+                            const SizedBox(height: 8),
+                            Text(
+                              'Payment: ${order.paymentMethod.toUpperCase()}',
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.green,
+                              ),
+                            ),
                             const SizedBox(height: 12),
                             if (order.status != 'delivered' && order.status != 'cancelled')
-                              Row(
+                              Column(
                                 children: [
                                   if (order.status == 'pending')
-                                    Expanded(
+                                    SizedBox(
+                                      width: double.infinity,
                                       child: ElevatedButton(
                                         onPressed: () => _updateOrderStatus(order.id, 'confirmed'),
                                         style: ElevatedButton.styleFrom(
@@ -164,7 +210,8 @@ class _AdminOrdersPageState extends State<AdminOrdersPage> {
                                       ),
                                     ),
                                   if (order.status == 'confirmed')
-                                    Expanded(
+                                    SizedBox(
+                                      width: double.infinity,
                                       child: ElevatedButton(
                                         onPressed: () => _updateOrderStatus(order.id, 'shipped'),
                                         style: ElevatedButton.styleFrom(
@@ -174,7 +221,8 @@ class _AdminOrdersPageState extends State<AdminOrdersPage> {
                                       ),
                                     ),
                                   if (order.status == 'shipped')
-                                    Expanded(
+                                    SizedBox(
+                                      width: double.infinity,
                                       child: ElevatedButton(
                                         onPressed: () => _updateOrderStatus(order.id, 'delivered'),
                                         style: ElevatedButton.styleFrom(
@@ -183,8 +231,9 @@ class _AdminOrdersPageState extends State<AdminOrdersPage> {
                                         child: const Text('Deliver'),
                                       ),
                                     ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
+                                  const SizedBox(height: 8),
+                                  SizedBox(
+                                    width: double.infinity,
                                     child: ElevatedButton(
                                       onPressed: () => _updateOrderStatus(order.id, 'cancelled'),
                                       style: ElevatedButton.styleFrom(

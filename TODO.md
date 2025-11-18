@@ -27,7 +27,7 @@
 
 ## Step 5: Implement CRUD for Products (Admin)
 - [x] Create `lib/pages/add_product_page.dart` for adding new products
-- [ ] Create `lib/pages/edit_product_page.dart` for editing products
+- [x] Create `lib/pages/edit_product_page.dart` for editing products
 - [x] Add delete functionality in admin home
 
 ## Step 6: Implement Order Management
@@ -60,3 +60,7 @@
 ## Step 11: Backend Integration (Optional)
 - [ ] If using real backend, update services to connect to API
 - [ ] Add error handling for network requests
+
+## Step 12: New Admin Features
+- [x] Implement Dashboard Analytics (sales reports, charts, stock alerts)
+- [x] Implement User Management (view users, manage accounts)

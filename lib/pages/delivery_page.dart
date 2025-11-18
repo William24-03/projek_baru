@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+ import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import '../models/user.dart';
 import '../models/order.dart';
 import '../services/order_service.dart';
@@ -17,7 +18,9 @@ class _DeliveryPageState extends State<DeliveryPage> {
   final TextEditingController addressController = TextEditingController();
   final TextEditingController notesController = TextEditingController();
   String selectedDeliveryMethod = 'pickup';
-  String selectedPaymentMethod = 'cash';
+  double? latitude;
+  double? longitude;
+  bool isGettingLocation = false;
 
   final List<Map<String, dynamic>> deliveryMethods = [
     {
@@ -26,6 +29,7 @@ class _DeliveryPageState extends State<DeliveryPage> {
       'description': 'Ambil pesanan di toko kami',
       'cost': 0,
       'icon': Icons.store,
+      'location': 'Jl. Jati Metro, Kota Ternate\nJam Operasional: 08:00 - 17:00 WIB',
     },
     {
       'id': 'delivery',
@@ -33,21 +37,7 @@ class _DeliveryPageState extends State<DeliveryPage> {
       'description': 'Antar ke alamat Anda',
       'cost': 10000,
       'icon': Icons.delivery_dining,
-    },
-  ];
-
-  final List<Map<String, dynamic>> paymentMethods = [
-    {
-      'id': 'cash',
-      'name': 'Cash on Delivery',
-      'description': 'Bayar saat pesanan sampai',
-      'icon': Icons.money,
-    },
-    {
-      'id': 'transfer',
-      'name': 'Transfer Bank',
-      'description': 'Transfer ke rekening kami',
-      'icon': Icons.account_balance,
+      'location': null,
     },
   ];
 
@@ -60,10 +50,66 @@ class _DeliveryPageState extends State<DeliveryPage> {
     return widget.order.totalPrice + deliveryCost;
   }
 
+  Future<void> _getCurrentLocation() async {
+    setState(() {
+      isGettingLocation = true;
+    });
+
+    try {
+      // Check location permission
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Izin lokasi ditolak')),
+          );
+          setState(() {
+            isGettingLocation = false;
+          });
+          return;
+        }
+      }
+
+      if (permission == LocationPermission.deniedForever) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Izin lokasi ditolak secara permanen')),
+        );
+        setState(() {
+          isGettingLocation = false;
+        });
+        return;
+      }
+
+      // Get current position
+      Position position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
+
+      setState(() {
+        latitude = position.latitude;
+        longitude = position.longitude;
+        addressController.text = 'Lat: ${position.latitude.toStringAsFixed(6)}, Lng: ${position.longitude.toStringAsFixed(6)}';
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Lokasi berhasil diperoleh')),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal mendapatkan lokasi: $e')),
+      );
+    } finally {
+      setState(() {
+        isGettingLocation = false;
+      });
+    }
+  }
+
   void _confirmOrder() async {
     if (selectedDeliveryMethod == 'delivery' && addressController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter delivery address')),
+        const SnackBar(content: Text('Silakan masukkan alamat pengiriman')),
       );
       return;
     }
@@ -87,19 +133,21 @@ class _DeliveryPageState extends State<DeliveryPage> {
         widget.user.phone ?? '',
         orderItems,
         deliveryMethod: selectedDeliveryMethod,
-        paymentMethod: selectedPaymentMethod,
+        paymentMethod: 'cod', // Always COD
         address: selectedDeliveryMethod == 'delivery' ? addressController.text : null,
+        latitude: latitude,
+        longitude: longitude,
       );
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Order confirmed successfully!')),
+        const SnackBar(content: Text('Pesanan berhasil dikonfirmasi!')),
       );
 
       // Navigate back to user home page
       Navigator.of(context).pushNamedAndRemoveUntil('/user_home', (route) => false, arguments: widget.user);
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to confirm order: $e')),
+        SnackBar(content: Text('Gagal mengkonfirmasi pesanan: $e')),
       );
     }
   }
@@ -108,7 +156,7 @@ class _DeliveryPageState extends State<DeliveryPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Delivery & Payment'),
+        title: const Text('Pengiriman & Pembayaran'),
         backgroundColor: const Color(0xFFFFD700),
       ),
       body: SingleChildScrollView(
@@ -124,7 +172,7 @@ class _DeliveryPageState extends State<DeliveryPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text(
-                      'Order Summary',
+                      'Ringkasan Pesanan',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -158,7 +206,7 @@ class _DeliveryPageState extends State<DeliveryPage> {
 
             // Delivery Method
             const Text(
-              'Delivery Method',
+              'Metode Pengiriman',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -168,7 +216,23 @@ class _DeliveryPageState extends State<DeliveryPage> {
             ...deliveryMethods.map((method) => Card(
               child: RadioListTile<String>(
                 title: Text(method['name']),
-                subtitle: Text(method['description']),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(method['description']),
+                    if (method['location'] != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        method['location'],
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey,
+                          fontStyle: FontStyle.italic,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
                 secondary: Icon(method['icon']),
                 value: method['id'],
                 groupValue: selectedDeliveryMethod,
@@ -185,7 +249,7 @@ class _DeliveryPageState extends State<DeliveryPage> {
             // Delivery Address (if delivery selected)
             if (selectedDeliveryMethod == 'delivery') ...[
               const Text(
-                'Delivery Address',
+                'Alamat Pengiriman',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -196,8 +260,28 @@ class _DeliveryPageState extends State<DeliveryPage> {
                 controller: addressController,
                 maxLines: 3,
                 decoration: const InputDecoration(
-                  hintText: 'Enter your delivery address',
+                  hintText: 'Masukkan alamat pengiriman Anda',
                   border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 16),
+              // Location Button
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: isGettingLocation ? null : _getCurrentLocation,
+                  icon: isGettingLocation
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.location_on),
+                  label: Text(isGettingLocation ? 'Mengambil Lokasi...' : 'Gunakan Lokasi Saat Ini'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF27AE60),
+                    foregroundColor: Colors.white,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -205,7 +289,7 @@ class _DeliveryPageState extends State<DeliveryPage> {
                 controller: notesController,
                 maxLines: 2,
                 decoration: const InputDecoration(
-                  hintText: 'Delivery notes (optional)',
+                  hintText: 'Catatan pengiriman (opsional)',
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -213,29 +297,23 @@ class _DeliveryPageState extends State<DeliveryPage> {
 
             const SizedBox(height: 24),
 
-            // Payment Method
+            // Payment Method - Always COD
             const Text(
-              'Payment Method',
+              'Metode Pembayaran',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 16),
-            ...paymentMethods.map((method) => Card(
-              child: RadioListTile<String>(
-                title: Text(method['name']),
-                subtitle: Text(method['description']),
-                secondary: Icon(method['icon']),
-                value: method['id'],
-                groupValue: selectedPaymentMethod,
-                onChanged: (value) {
-                  setState(() {
-                    selectedPaymentMethod = value!;
-                  });
-                },
+            Card(
+              child: ListTile(
+                title: const Text('Cash on Delivery (COD)'),
+                subtitle: const Text('Bayar saat pesanan sampai'),
+                leading: const Icon(Icons.money),
+                trailing: const Icon(Icons.check_circle, color: Colors.green),
               ),
-            )),
+            ),
 
             const SizedBox(height: 24),
 
@@ -258,7 +336,7 @@ class _DeliveryPageState extends State<DeliveryPage> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text('Delivery Cost'),
+                        const Text('Biaya Pengiriman'),
                           Text('Rp${deliveryCost.toStringAsFixed(0)}'),
                         ],
                       ),
@@ -304,7 +382,7 @@ class _DeliveryPageState extends State<DeliveryPage> {
                   ),
                 ),
                 child: const Text(
-                  'Confirm Order',
+                  'Konfirmasi Pesanan',
                   style: TextStyle(fontSize: 18, color: Colors.white),
                 ),
               ),

@@ -3,34 +3,14 @@ import 'package:http/http.dart' as http;
 import '../models/order.dart';
 import '../models/product.dart';
 import '../models/user.dart';
+import 'notification_service.dart';
 
 class OrderService {
   // Mock API URL - replace with real backend
   static const String baseUrl = 'https://mockapi.example.com'; // Placeholder
 
   // Mock orders for demo
-  static List<Order> mockOrders = [
-    Order(
-      id: '1',
-      userId: '2',
-      userName: 'Regular User',
-      userPhone: '081234567891',
-      items: [
-        OrderItem(
-          productId: '1',
-          productName: 'Telur Ayam Kampung',
-          price: 25000,
-          quantity: 2,
-          imageUrl: 'assets/icons/egg.png',
-        ),
-      ],
-      totalAmount: 50000,
-      status: 'pending',
-      orderDate: DateTime.now().subtract(const Duration(days: 1)),
-      deliveryMethod: 'pickup',
-      paymentMethod: 'cash',
-    ),
-  ];
+  static List<Order> mockOrders = [];
 
   // Get all orders (for admin)
   Future<List<Order>> getAllOrders() async {
@@ -54,7 +34,7 @@ class OrderService {
   }
 
   // Create new order
-  Future<Order> createOrder(String userId, String userName, String userPhone, List<OrderItem> items, {String deliveryMethod = 'pickup', String paymentMethod = 'cash', String? address}) async {
+  Future<Order> createOrder(String userId, String userName, String userPhone, List<OrderItem> items, {String deliveryMethod = 'pickup', String paymentMethod = 'cod', String? address, double? latitude, double? longitude}) async {
     try {
       await Future.delayed(const Duration(milliseconds: 500));
 
@@ -72,6 +52,8 @@ class OrderService {
         deliveryMethod: deliveryMethod,
         paymentMethod: paymentMethod,
         address: address,
+        latitude: latitude,
+        longitude: longitude,
       );
 
       mockOrders.add(newOrder);
@@ -101,13 +83,63 @@ class OrderService {
         deliveryMethod: mockOrders[orderIndex].deliveryMethod,
         paymentMethod: mockOrders[orderIndex].paymentMethod,
         address: mockOrders[orderIndex].address,
+        latitude: mockOrders[orderIndex].latitude,
+        longitude: mockOrders[orderIndex].longitude,
       );
 
       mockOrders[orderIndex] = updatedOrder;
+
+      // Send notification to user about order status update
+      await _sendOrderStatusNotification(updatedOrder);
+
       return updatedOrder;
     } catch (e) {
       throw Exception('Failed to update order status: $e');
     }
+  }
+
+  // Send notification for order status updates
+  Future<void> _sendOrderStatusNotification(Order order) async {
+    final notificationService = NotificationService();
+
+    String title;
+    String body;
+
+    switch (order.status) {
+      case 'confirmed':
+        title = 'Pesanan Dikonfirmasi';
+        body = 'Pesanan #${order.id} telah dikonfirmasi dan sedang diproses.';
+        break;
+      case 'preparing':
+        title = 'Pesanan Sedang Dipersiapkan';
+        body = 'Pesanan #${order.id} sedang dipersiapkan untuk pengiriman.';
+        break;
+      case 'ready':
+        title = 'Pesanan Siap Diambil';
+        body = 'Pesanan #${order.id} sudah siap diambil di toko.';
+        break;
+      case 'shipped':
+        title = 'Pesanan Sedang Dikirim';
+        body = 'Pesanan #${order.id} sedang dalam perjalanan menuju alamat Anda.';
+        break;
+      case 'delivered':
+        title = 'Pesanan Telah Sampai';
+        body = 'Pesanan #${order.id} telah sampai di alamat tujuan.';
+        break;
+      case 'cancelled':
+        title = 'Pesanan Dibatalkan';
+        body = 'Pesanan #${order.id} telah dibatalkan.';
+        break;
+      default:
+        title = 'Update Status Pesanan';
+        body = 'Status pesanan #${order.id} telah diperbarui menjadi ${order.status}.';
+    }
+
+    await notificationService.showOrderStatusNotification(
+      title,
+      body,
+      {'orderId': order.id, 'status': order.status},
+    );
   }
 
   // Get order by ID

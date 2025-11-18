@@ -8,8 +8,10 @@ class Order {
   final String status; // 'pending', 'confirmed', 'shipped', 'delivered', 'cancelled'
   final DateTime orderDate;
   final String deliveryMethod;
-  final String paymentMethod;
+  final String paymentMethod; // Always 'cod' (cash on delivery)
   final String? address;
+  final double? latitude;
+  final double? longitude;
 
   Order({
     required this.id,
@@ -21,8 +23,10 @@ class Order {
     required this.status,
     required this.orderDate,
     required this.deliveryMethod,
-    required this.paymentMethod,
+    this.paymentMethod = 'cod', // Default to COD
     this.address,
+    this.latitude,
+    this.longitude,
   });
 
   // Convert to JSON
@@ -39,6 +43,8 @@ class Order {
       'deliveryMethod': deliveryMethod,
       'paymentMethod': paymentMethod,
       'address': address,
+      'latitude': latitude,
+      'longitude': longitude,
     };
   }
 
@@ -56,8 +62,10 @@ class Order {
       status: json['status'],
       orderDate: DateTime.parse(json['orderDate']),
       deliveryMethod: json['deliveryMethod'] ?? 'pickup',
-      paymentMethod: json['paymentMethod'] ?? 'cash',
+      paymentMethod: json['paymentMethod'] ?? 'cod',
       address: json['address'],
+      latitude: json['latitude']?.toDouble(),
+      longitude: json['longitude']?.toDouble(),
     );
   }
 

@@ -1,4 +1,4 @@
- import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import '../services/product_service.dart';
 import '../models/product.dart';
 
@@ -14,16 +14,26 @@ class _AddProductPageState extends State<AddProductPage> {
   final TextEditingController descriptionController = TextEditingController();
   final TextEditingController priceController = TextEditingController();
   final TextEditingController stockController = TextEditingController();
-  final TextEditingController imageUrlController = TextEditingController();
   final TextEditingController categoryController = TextEditingController();
   final TextEditingController unitController = TextEditingController();
   bool isLoading = false;
+
+  // Predefined egg images
+  final List<Map<String, String>> eggImages = [
+    {'name': 'Telur Ayam 1', 'path': 'assets/images/telur.jpg'},
+    {'name': 'Telur Ayam 2', 'path': 'assets/images/telur2.jpg'},
+    {'name': 'Telur Ayam 3', 'path': 'assets/images/telur3.jpg'},
+    {'name': 'Telur Bebek 1', 'path': 'assets/images/telur_bebek1.jpg'},
+    {'name': 'Telur Bebek 2', 'path': 'assets/images/telur_bebek2.jpg'},
+    {'name': 'Chicken', 'path': 'assets/images/chiken.jpg'},
+  ];
+
+  String selectedImagePath = 'assets/images/telur.jpg';
 
   @override
   void initState() {
     super.initState();
     // Default values
-    imageUrlController.text = 'assets/icons/egg.png';
     categoryController.text = 'ayam';
     unitController.text = 'kg';
   }
@@ -63,7 +73,7 @@ class _AddProductPageState extends State<AddProductPage> {
         description: descriptionController.text,
         price: price,
         stock: stock,
-        imageUrl: imageUrlController.text,
+        imageUrl: selectedImagePath,
         category: categoryController.text,
         unit: unitController.text,
       );
@@ -132,12 +142,46 @@ class _AddProductPageState extends State<AddProductPage> {
               keyboardType: TextInputType.number,
             ),
             const SizedBox(height: 16),
-            TextField(
-              controller: imageUrlController,
-              decoration: const InputDecoration(
-                labelText: 'Image URL',
-                border: OutlineInputBorder(),
+            // Image Selection Dropdown
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.grey),
+                borderRadius: BorderRadius.circular(4),
               ),
+              child: DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  value: selectedImagePath,
+                  isExpanded: true,
+                  items: eggImages.map((image) {
+                    return DropdownMenuItem<String>(
+                      value: image['path'],
+                      child: Row(
+                        children: [
+                          Image.asset(
+                            image['path']!,
+                            width: 40,
+                            height: 40,
+                            fit: BoxFit.cover,
+                          ),
+                          const SizedBox(width: 12),
+                          Text(image['name']!),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: (value) {
+                    setState(() {
+                      selectedImagePath = value!;
+                    });
+                  },
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Select Product Image',
+              style: TextStyle(fontSize: 12, color: Colors.grey),
             ),
             const SizedBox(height: 16),
             TextField(

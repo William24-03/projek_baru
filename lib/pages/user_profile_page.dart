@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../models/user.dart';
 import '../services/auth_service.dart';
+import '../providers/theme_provider.dart';
+import 'notification_settings_page.dart';
 
 class UserProfilePage extends StatefulWidget {
   final User user;
@@ -69,6 +72,8 @@ class _UserProfilePageState extends State<UserProfilePage> {
 
   @override
   Widget build(BuildContext context) {
+    final themeProvider = Provider.of<ThemeProvider>(context);
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Profile'),
@@ -115,6 +120,43 @@ class _UserProfilePageState extends State<UserProfilePage> {
               ),
             ),
             const SizedBox(height: 40),
+
+            // Dark Mode Toggle
+            Card(
+              child: SwitchListTile(
+                title: const Text('Dark Mode'),
+                subtitle: const Text('Toggle between light and dark theme'),
+                value: themeProvider.themeMode == ThemeMode.dark,
+                onChanged: (value) {
+                  themeProvider.setThemeMode(
+                    value ? ThemeMode.dark : ThemeMode.light,
+                  );
+                },
+                secondary: const Icon(Icons.dark_mode),
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            // Notification Settings
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.notifications, color: Color(0xFF27AE60)),
+                title: const Text('Pengaturan Notifikasi'),
+                subtitle: const Text('Kelola notifikasi push dan alert'),
+                trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => NotificationSettingsPage(),
+                    ),
+                  );
+                },
+              ),
+            ),
+
+            const SizedBox(height: 20),
 
             // Profile Form
             Card(

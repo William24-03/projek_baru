@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../models/product.dart';
 import '../models/user.dart';
 import '../models/order.dart';
+import '../models/cart_item.dart';
+import '../services/cart_service.dart';
 import 'delivery_page.dart';
 
 class CartPage extends StatefulWidget {
@@ -14,73 +16,76 @@ class CartPage extends StatefulWidget {
 }
 
 class _CartPageState extends State<CartPage> {
-  // Mock cart items - in real app this would come from state management
-  List<Map<String, dynamic>> cartItems = [
-    {
-      'product': Product(
-        id: '1',
-        name: 'Telur Ayam Kampung',
-        description: 'Telur ayam kampung segar',
-        price: 25000,
-        stock: 50,
-        imageUrl: 'assets/images/egg1.png',
-        category: 'ayam',
-        unit: 'kg',
-      ),
-      'quantity': 2,
-    },
-    {
-      'product': Product(
-        id: '2',
-        name: 'Telur Bebek',
-        description: 'Telur bebek premium',
-        price: 30000,
-        stock: 30,
-        imageUrl: 'assets/images/egg2.png',
-        category: 'bebek',
-        unit: 'kg',
-      ),
-      'quantity': 1,
-    },
-  ];
+  final CartService _cartService = CartService();
+  List<CartItem> cartItems = [];
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCartItems();
+  }
+
+  Future<void> _loadCartItems() async {
+    try {
+      final items = await _cartService.getCartItems();
+      setState(() {
+        cartItems = items;
+        _isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to load cart: $e')),
+      );
+    }
+  }
 
   double get totalPrice {
-    return cartItems.fold(0, (sum, item) {
-      return sum + (item['product'].price * item['quantity']);
-    });
+    return cartItems.fold(0, (sum, item) => sum + item.totalPrice);
   }
 
-  void _updateQuantity(int index, int newQuantity) {
-    if (newQuantity <= 0) {
-      _removeItem(index);
-      return;
+  void _updateQuantity(int index, int newQuantity) async {
+    final productId = cartItems[index].product.id;
+    try {
+      await _cartService.updateQuantity(productId, newQuantity);
+      await _loadCartItems(); // Reload cart items
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to update quantity: $e')),
+      );
     }
-
-    setState(() {
-      cartItems[index]['quantity'] = newQuantity;
-    });
   }
 
-  void _removeItem(int index) {
-    setState(() {
-      cartItems.removeAt(index);
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Item removed from cart')),
-    );
+  void _removeItem(int index) async {
+    final productId = cartItems[index].product.id;
+    try {
+      await _cartService.removeFromCart(productId);
+      setState(() {
+        cartItems.removeAt(index);
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Item removed from cart')),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to remove item: $e')),
+      );
+    }
   }
 
-  void _checkout() {
+  void _checkout() async {
     // Create order from cart items
     final orderItems = cartItems.map((item) {
-      final product = item['product'] as Product;
       return OrderItem(
-        productId: product.id,
-        productName: product.name,
-        price: product.price,
-        quantity: item['quantity'] as int,
-        imageUrl: product.imageUrl,
-        product: product,
+        productId: item.product.id,
+        productName: item.product.name,
+        price: item.product.price,
+        quantity: item.quantity,
+        imageUrl: item.product.imageUrl,
+        product: item.product,
       );
     }).toList();
 
@@ -97,12 +102,20 @@ class _CartPageState extends State<CartPage> {
       paymentMethod: 'cash',
     );
 
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => DeliveryPage(user: widget.user, order: order),
-      ),
-    );
+    // Clear cart after checkout
+    try {
+      await _cartService.clearCart();
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => DeliveryPage(user: widget.user, order: order),
+        ),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Failed to clear cart: $e')),
+      );
+    }
   }
 
   @override
@@ -117,7 +130,8 @@ class _CartPageState extends State<CartPage> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.shopping_cart_outlined, size: 64, color: Colors.grey),
+                  Icon(Icons.shopping_cart_outlined,
+                      size: 64, color: Colors.grey),
                   SizedBox(height: 16),
                   Text(
                     'Your cart is empty',
@@ -134,8 +148,8 @@ class _CartPageState extends State<CartPage> {
                     itemCount: cartItems.length,
                     itemBuilder: (context, index) {
                       final item = cartItems[index];
-                      final product = item['product'] as Product;
-                      final quantity = item['quantity'] as int;
+                      final product = item.product;
+                      final quantity = item.quantity;
 
                       return Card(
                         margin: const EdgeInsets.only(bottom: 16),
@@ -188,7 +202,8 @@ class _CartPageState extends State<CartPage> {
                                     children: [
                                       IconButton(
                                         icon: const Icon(Icons.remove),
-                                        onPressed: () => _updateQuantity(index, quantity - 1),
+                                        onPressed: () => _updateQuantity(
+                                            index, quantity - 1),
                                       ),
                                       Text(
                                         quantity.toString(),
@@ -196,12 +211,14 @@ class _CartPageState extends State<CartPage> {
                                       ),
                                       IconButton(
                                         icon: const Icon(Icons.add),
-                                        onPressed: () => _updateQuantity(index, quantity + 1),
+                                        onPressed: () => _updateQuantity(
+                                            index, quantity + 1),
                                       ),
                                     ],
                                   ),
                                   IconButton(
-                                    icon: const Icon(Icons.delete, color: Colors.red),
+                                    icon: const Icon(Icons.delete,
+                                        color: Colors.red),
                                     onPressed: () => _removeItem(index),
                                   ),
                                 ],

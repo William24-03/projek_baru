@@ -4,6 +4,9 @@ import '../models/product.dart';
 import 'add_product_page.dart';
 import 'edit_product_page.dart';
 import 'admin_orders_page.dart';
+import 'admin_chat_list_page.dart';
+import 'admin_analytics_page.dart';
+import 'admin_users_page.dart';
 
 class AdminHomePage extends StatefulWidget {
   const AdminHomePage({super.key});
@@ -58,30 +61,27 @@ class _AdminHomePageState extends State<AdminHomePage> {
     Navigator.pushReplacementNamed(context, '/login');
   }
 
+  void _navigateToPage(Widget page) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => page),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Admin Dashboard'),
         backgroundColor: const Color(0xFF27AE60),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.shopping_cart),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => const AdminOrdersPage(),
-                ),
-              );
-            },
+        leading: Builder(
+          builder: (context) => IconButton(
+            icon: const Icon(Icons.menu),
+            onPressed: () => Scaffold.of(context).openDrawer(),
           ),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: _logout,
-          ),
-        ],
+        ),
       ),
+      drawer: _buildDrawer(),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : Column(
@@ -106,6 +106,20 @@ class _AdminHomePageState extends State<AdminHomePage> {
                     ),
                   ),
                 ),
+                // Order management button
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: ElevatedButton.icon(
+                    onPressed: () => _navigateToPage(const AdminOrdersPage()),
+                    icon: const Icon(Icons.list_alt),
+                    label: const Text('Manage Orders'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFE74C3C),
+                      minimumSize: const Size(double.infinity, 50),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
                 Expanded(
                   child: _products.isEmpty
                       ? const Center(
@@ -161,6 +175,145 @@ class _AdminHomePageState extends State<AdminHomePage> {
                 ),
               ],
             ),
+    );
+  }
+
+  Widget _buildDrawer() {
+    return Drawer(
+      child: Container(
+        color: Colors.white,
+        child: Column(
+          children: [
+            // Header
+            Container(
+              padding: const EdgeInsets.only(top: 50, bottom: 20),
+              decoration: const BoxDecoration(
+                color: Color(0xFF27AE60),
+              ),
+              child: const Center(
+                child: Column(
+                  children: [
+                    CircleAvatar(
+                      radius: 40,
+                      backgroundColor: Colors.white,
+                      child: Icon(
+                        Icons.admin_panel_settings,
+                        size: 40,
+                        color: Color(0xFF27AE60),
+                      ),
+                    ),
+                    SizedBox(height: 10),
+                    Text(
+                      'Admin Panel',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Menu Items
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.zero,
+                children: [
+                  _buildDrawerItem(
+                    icon: Icons.dashboard,
+                    title: 'Dashboard',
+                    onTap: () => Navigator.pop(context),
+                  ),
+                  _buildDrawerItem(
+                    icon: Icons.inventory,
+                    title: 'Kelola Produk',
+                    onTap: () => Navigator.pop(context),
+                  ),
+                  const Divider(),
+                  _buildDrawerItem(
+                    icon: Icons.analytics,
+                    title: 'Analytics',
+                    onTap: () {
+                      Navigator.pop(context);
+                      _navigateToPage(AdminAnalyticsPage());
+                    },
+                  ),
+                  _buildDrawerItem(
+                    icon: Icons.people,
+                    title: 'Manajemen Pengguna',
+                    onTap: () {
+                      Navigator.pop(context);
+                      _navigateToPage(AdminUsersPage());
+                    },
+                  ),
+                  _buildDrawerItem(
+                    icon: Icons.list_alt,
+                    title: 'Kelola Pesanan',
+                    onTap: () {
+                      Navigator.pop(context);
+                      _navigateToPage(const AdminOrdersPage());
+                    },
+                  ),
+                  _buildDrawerItem(
+                    icon: Icons.chat,
+                    title: 'Chat Support',
+                    onTap: () {
+                      Navigator.pop(context);
+                      _navigateToPage(const AdminChatListPage());
+                    },
+                  ),
+                  const Divider(),
+                  _buildDrawerItem(
+                    icon: Icons.add_box,
+                    title: 'Tambah Produk',
+                    onTap: () async {
+                      Navigator.pop(context);
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const AddProductPage(),
+                        ),
+                      );
+                      _loadProducts();
+                    },
+                  ),
+                  const Divider(),
+                  _buildDrawerItem(
+                    icon: Icons.logout,
+                    title: 'Logout',
+                    onTap: () {
+                      Navigator.pop(context);
+                      _logout();
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDrawerItem({
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
+  }) {
+    return ListTile(
+      leading: Icon(icon, color: const Color(0xFF27AE60)),
+      title: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      onTap: onTap,
+      dense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
     );
   }
 }
