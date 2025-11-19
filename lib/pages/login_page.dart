@@ -97,7 +97,7 @@ class _LoginPageState extends State<LoginPage> {
                       controller: emailController,
                       decoration: InputDecoration(
                         prefixIcon: const Icon(Icons.email_outlined, color: Colors.grey),
-                        hintText: "Email address",
+                        hintText: "Alamat Email",
                         hintStyle: const TextStyle(color: Colors.grey),
                         filled: true,
                         fillColor: Colors.grey.shade50,
@@ -120,7 +120,7 @@ class _LoginPageState extends State<LoginPage> {
                       obscureText: obscurePassword,
                       decoration: InputDecoration(
                         prefixIcon: const Icon(Icons.lock_outline, color: Colors.grey),
-                        hintText: "Password",
+                        hintText: "Kata Sandi",
                         hintStyle: const TextStyle(color: Colors.grey),
                         filled: true,
                         fillColor: Colors.grey.shade50,
@@ -165,7 +165,7 @@ class _LoginPageState extends State<LoginPage> {
                               },
                               activeColor: const Color(0xFFFFD700),
                             ),
-                            const Text("Remember me", style: TextStyle(color: Colors.grey)),
+                            const Text("Ingat Saya", style: TextStyle(color: Colors.grey)),
                           ],
                         ),
                         const SizedBox(height: 8),
@@ -180,7 +180,7 @@ class _LoginPageState extends State<LoginPage> {
                               );
                             },
                             child: const Text(
-                              "Forgot Password?",
+                              "Lupa Kata Sandi?",
                               style: TextStyle(color: Color(0xFFFFD700), fontWeight: FontWeight.w600),
                             ),
                           ),
@@ -204,7 +204,7 @@ class _LoginPageState extends State<LoginPage> {
                           elevation: 5,
                         ),
                         child: const Text(
-                          "Sign In",
+                          "Masuk",
                           style: TextStyle(fontSize: 18, color: Colors.white, fontWeight: FontWeight.w600),
                         ),
                       ),
@@ -216,7 +216,7 @@ class _LoginPageState extends State<LoginPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Text("Don't have an account?", style: TextStyle(color: Colors.grey)),
+                        const Text("Belum punya akun?", style: TextStyle(color: Colors.grey)),
                         const SizedBox(width: 4),
                         GestureDetector(
                           onTap: () {
@@ -227,7 +227,7 @@ class _LoginPageState extends State<LoginPage> {
                             );
                           },
                           child: const Text(
-                            "Sign Up",
+                            "Daftar",
                             style: TextStyle(
                               color: Color(0xFFFFD700),
                               fontWeight: FontWeight.bold,

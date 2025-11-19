@@ -104,4 +104,29 @@ class NotificationService {
       details,
     );
   }
+
+  Future<void> showCartNotification(String productName) async {
+    final AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+      'cart_channel',
+      'Keranjang Belanja',
+      channelDescription: 'Notifikasi saat menambahkan produk ke keranjang',
+      importance: Importance.defaultImportance,
+      priority: Priority.defaultPriority,
+      icon: '@mipmap/ic_launcher',
+    );
+
+    const DarwinNotificationDetails iosDetails = DarwinNotificationDetails();
+
+    final NotificationDetails details = NotificationDetails(
+      android: androidDetails,
+      iOS: iosDetails,
+    );
+
+    await _localNotifications.show(
+      DateTime.now().millisecondsSinceEpoch ~/ 1000,
+      'Produk Ditambahkan',
+      '$productName telah ditambahkan ke keranjang Anda',
+      details,
+    );
+  }
 }

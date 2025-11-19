@@ -20,6 +20,13 @@ class _CartPageState extends State<CartPage> {
   List<CartItem> cartItems = [];
   bool _isLoading = true;
 
+  String _formatPrice(double price) {
+    return price.toStringAsFixed(0).replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (match) => '${match[1]}.',
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -181,14 +188,14 @@ class _CartPageState extends State<CartPage> {
                                       ),
                                     ),
                                     Text(
-                                      'Rp${product.price.toStringAsFixed(0)}',
+                                      'Rp${_formatPrice(product.price)}',
                                       style: const TextStyle(
                                         color: Color(0xFF27AE60),
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
                                     Text(
-                                      'Total: Rp${(product.price * quantity).toStringAsFixed(0)}',
+                                      'Total: Rp${_formatPrice(product.price * quantity)}',
                                       style: const TextStyle(
                                         fontWeight: FontWeight.bold,
                                       ),
@@ -255,11 +262,11 @@ class _CartPageState extends State<CartPage> {
                             ),
                           ),
                           Text(
-                            'Rp${totalPrice.toStringAsFixed(0)}',
+                            'Rp${_formatPrice(totalPrice)}',
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF27AE60),
+                              color: Color(0xFF667EEA),
                             ),
                           ),
                         ],

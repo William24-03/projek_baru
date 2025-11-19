@@ -6,6 +6,7 @@ import '../models/review.dart';
 import '../services/review_service.dart';
 import '../services/wishlist_service.dart';
 import '../services/cart_service.dart';
+import '../services/notification_service.dart';
 
 class ProductDetailPage extends StatefulWidget {
   final Product product;
@@ -25,6 +26,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   final ReviewService _reviewService = ReviewService();
   final WishlistService _wishlistService = WishlistService();
   final CartService _cartService = CartService();
+  final NotificationService _notificationService = NotificationService();
   final TextEditingController _reviewController = TextEditingController();
 
   List<Review> _reviews = [];
@@ -143,14 +145,27 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
   Future<void> _addToCart() async {
     try {
       await _cartService.addToCart(widget.product);
+      // Show notification
+      await _notificationService.showCartNotification(widget.product.name);
+      // Show SnackBar with shorter duration
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${widget.product.name} added to cart')),
+        SnackBar(
+          content: Text('${widget.product.name} ditambahkan ke keranjang'),
+          duration: const Duration(seconds: 2),
+        ),
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to add to cart: $e')),
+        SnackBar(content: Text('Gagal menambahkan ke keranjang: $e')),
       );
     }
+  }
+
+  String _formatPrice(double price) {
+    return price.toStringAsFixed(0).replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (Match m) => '${m[1]},',
+    );
   }
 
   @override
@@ -158,7 +173,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.product.name),
-        backgroundColor: const Color(0xFF27AE60),
+        backgroundColor: const Color(0xFF667EEA),
         actions: [
           IconButton(
             icon: Icon(
@@ -237,7 +252,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Rp${widget.product.price.toStringAsFixed(0)}',
+                        'Rp${_formatPrice(widget.product.price)}',
                         style: const TextStyle(
                           fontSize: 28,
                           fontWeight: FontWeight.bold,
@@ -268,7 +283,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                         ),
                       ),
                       child: const Text(
-                        'Add to Cart',
+                        'Tambah ke Keranjang',
                         style: TextStyle(
                           fontSize: 18,
                           color: Colors.black,
@@ -281,7 +296,7 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
 
                   // Reviews Section
                   const Text(
-                    'Reviews & Ratings',
+                    'Ulasan & Penilaian',
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
@@ -292,13 +307,17 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                   // Add Review (only if not reviewed yet)
                   if (!_hasUserReviewed) ...[
                     Card(
+                      elevation: 2,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                       child: Padding(
                         padding: const EdgeInsets.all(16),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text(
-                              'Write a Review',
+                              'Tulis Ulasan',
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
@@ -326,14 +345,28 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                               controller: _reviewController,
                               maxLines: 3,
                               decoration: const InputDecoration(
-                                hintText: 'Share your thoughts about this product...',
+                                hintText: 'Bagikan pendapat Anda tentang produk ini...',
                                 border: OutlineInputBorder(),
+                                filled: true,
+                                fillColor: Colors.white,
                               ),
                             ),
                             const SizedBox(height: 8),
-                            ElevatedButton(
-                              onPressed: _addReview,
-                              child: const Text('Submit Review'),
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton(
+                                onPressed: _addReview,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFF667EEA),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                ),
+                                child: const Text(
+                                  'Kirim Ulasan',
+                                  style: TextStyle(color: Colors.white),
+                                ),
+                              ),
                             ),
                           ],
                         ),
@@ -348,8 +381,9 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                   else if (_reviews.isEmpty)
                     const Center(
                       child: Text(
-                        'No reviews yet. Be the first to review!',
+                        'Belum ada ulasan. Jadilah yang pertama memberikan ulasan!',
                         style: TextStyle(color: Colors.grey),
+                        textAlign: TextAlign.center,
                       ),
                     )
                   else
@@ -361,6 +395,10 @@ class _ProductDetailPageState extends State<ProductDetailPage> {
                         final review = _reviews[index];
                         return Card(
                           margin: const EdgeInsets.only(bottom: 8),
+                          elevation: 1,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                           child: Padding(
                             padding: const EdgeInsets.all(12),
                             child: Column(

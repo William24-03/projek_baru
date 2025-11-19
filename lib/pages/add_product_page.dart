@@ -25,6 +25,8 @@ class _AddProductPageState extends State<AddProductPage> {
     {'name': 'Telur Ayam 3', 'path': 'assets/images/telur3.jpg'},
     {'name': 'Telur Bebek 1', 'path': 'assets/images/telur_bebek1.jpg'},
     {'name': 'Telur Bebek 2', 'path': 'assets/images/telur_bebek2.jpg'},
+    {'name': 'Telur Puyuh 1', 'path': 'assets/images/telur_puyuh1.jpg'},
+    {'name': 'Telur Puyuh 2', 'path': 'assets/images/telur_puyuh2.jpg'},
     {'name': 'Chicken', 'path': 'assets/images/chiken.jpg'},
   ];
 
@@ -46,7 +48,7 @@ class _AddProductPageState extends State<AddProductPage> {
         categoryController.text.isEmpty ||
         unitController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please fill all fields')),
+        const SnackBar(content: Text('Harap isi semua kolom')),
       );
       return;
     }
@@ -56,7 +58,7 @@ class _AddProductPageState extends State<AddProductPage> {
 
     if (price == null || stock == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Invalid price or stock value')),
+        const SnackBar(content: Text('Harga atau nilai stok tidak valid')),
       );
       return;
     }
@@ -81,13 +83,13 @@ class _AddProductPageState extends State<AddProductPage> {
       await productService.addProduct(newProduct);
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Product added successfully')),
+        const SnackBar(content: Text('Produk berhasil ditambahkan')),
       );
 
       Navigator.pop(context); // Go back to admin home
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to add product: $e')),
+        SnackBar(content: Text('Gagal menambahkan produk: $e')),
       );
     } finally {
       setState(() {
@@ -100,7 +102,7 @@ class _AddProductPageState extends State<AddProductPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Add New Product'),
+        title: const Text('Tambah Produk Baru'),
         backgroundColor: const Color(0xFF27AE60),
       ),
       body: SingleChildScrollView(
@@ -110,7 +112,7 @@ class _AddProductPageState extends State<AddProductPage> {
             TextField(
               controller: nameController,
               decoration: const InputDecoration(
-                labelText: 'Product Name',
+                labelText: 'Nama Produk',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -118,7 +120,7 @@ class _AddProductPageState extends State<AddProductPage> {
             TextField(
               controller: descriptionController,
               decoration: const InputDecoration(
-                labelText: 'Description',
+                labelText: 'Deskripsi',
                 border: OutlineInputBorder(),
               ),
               maxLines: 3,
@@ -127,7 +129,7 @@ class _AddProductPageState extends State<AddProductPage> {
             TextField(
               controller: priceController,
               decoration: const InputDecoration(
-                labelText: 'Price (Rp)',
+                labelText: 'Harga (Rp)',
                 border: OutlineInputBorder(),
               ),
               keyboardType: TextInputType.number,
@@ -136,7 +138,7 @@ class _AddProductPageState extends State<AddProductPage> {
             TextField(
               controller: stockController,
               decoration: const InputDecoration(
-                labelText: 'Stock Quantity',
+                labelText: 'Jumlah Stok',
                 border: OutlineInputBorder(),
               ),
               keyboardType: TextInputType.number,
@@ -180,14 +182,14 @@ class _AddProductPageState extends State<AddProductPage> {
             ),
             const SizedBox(height: 8),
             const Text(
-              'Select Product Image',
+              'Pilih Gambar Produk',
               style: TextStyle(fontSize: 12, color: Colors.grey),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: categoryController,
               decoration: const InputDecoration(
-                labelText: 'Category',
+                labelText: 'Kategori',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -195,7 +197,7 @@ class _AddProductPageState extends State<AddProductPage> {
             TextField(
               controller: unitController,
               decoration: const InputDecoration(
-                labelText: 'Unit',
+                labelText: 'Satuan',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -206,12 +208,12 @@ class _AddProductPageState extends State<AddProductPage> {
               child: ElevatedButton(
                 onPressed: isLoading ? null : addProduct,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF27AE60),
+                  backgroundColor: const Color(0xFF667EEA),
                 ),
                 child: isLoading
                     ? const CircularProgressIndicator(color: Colors.white)
                     : const Text(
-                        'Add Product',
+                        'Tambah Produk',
                         style: TextStyle(fontSize: 18),
                       ),
               ),

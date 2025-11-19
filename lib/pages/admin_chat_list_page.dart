@@ -66,7 +66,7 @@ class _AdminChatListPageState extends State<AdminChatListPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Customer Support Chat'),
+        title: const Text('Dukungan Chat Pelanggan'),
         backgroundColor: const Color(0xFFFFD700),
       ),
       body: _isLoading

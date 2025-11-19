@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../services/product_service.dart';
 import '../models/product.dart';
+import '../models/notification.dart';
+import '../widgets/notification_panel.dart';
 import 'add_product_page.dart';
 import 'edit_product_page.dart';
 import 'admin_orders_page.dart';
@@ -19,6 +21,7 @@ class _AdminHomePageState extends State<AdminHomePage> {
   final ProductService _productService = ProductService();
   List<Product> _products = [];
   bool _isLoading = true;
+  List<NotificationModel> _notifications = [];
 
   @override
   void initState() {
@@ -38,7 +41,7 @@ class _AdminHomePageState extends State<AdminHomePage> {
         _isLoading = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to load products: $e')),
+        SnackBar(content: Text('Gagal memuat produk: $e')),
       );
     }
   }
@@ -48,11 +51,11 @@ class _AdminHomePageState extends State<AdminHomePage> {
       await _productService.deleteProduct(productId);
       _loadProducts(); // Reload products
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Product deleted successfully')),
+        const SnackBar(content: Text('Produk berhasil dihapus')),
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to delete product: $e')),
+        SnackBar(content: Text('Gagal menghapus produk: $e')),
       );
     }
   }
@@ -68,103 +71,277 @@ class _AdminHomePageState extends State<AdminHomePage> {
     );
   }
 
+  void _loadNotifications() {
+    // Sample notifications for admin
+    _notifications = [
+      NotificationModel(
+        id: '1',
+        title: 'Pesanan Baru',
+        message: 'Ada pesanan baru dari pengguna John Doe yang sudah dibayar.',
+        timestamp: DateTime.now().subtract(const Duration(hours: 1)),
+        isRead: false,
+      ),
+      NotificationModel(
+        id: '2',
+        title: 'Promosi Berhasil',
+        message: 'Promosi diskon 20% telah berhasil menarik 50 pembelian.',
+        timestamp: DateTime.now().subtract(const Duration(days: 1)),
+        isRead: false,
+      ),
+    ];
+  }
+
+  void _showNotificationPanel() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => NotificationPanel(
+        notifications: _notifications,
+        onMarkAsRead: _markNotificationAsRead,
+        onDismiss: _dismissNotification,
+      ),
+    );
+  }
+
+  void _markNotificationAsRead(String id) {
+    setState(() {
+      final notification = _notifications.firstWhere((n) => n.id == id);
+      notification.isRead = true;
+    });
+  }
+
+  void _dismissNotification(String id) {
+    setState(() {
+      _notifications.removeWhere((n) => n.id == id);
+    });
+  }
+
+  String _formatPrice(double price) {
+    return price.toStringAsFixed(0).replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (Match m) => '${m[1]},',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Admin Dashboard'),
-        backgroundColor: const Color(0xFF27AE60),
+        title: const Text(
+          'Dashboard Admin',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 20,
+            letterSpacing: 0.5,
+          ),
+        ),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        flexibleSpace: Container(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                Color(0xFF667EEA),
+                Color(0xFF764BA2),
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+        ),
         leading: Builder(
           builder: (context) => IconButton(
-            icon: const Icon(Icons.menu),
+            icon: const Icon(
+              Icons.menu,
+              color: Colors.white,
+            ),
             onPressed: () => Scaffold.of(context).openDrawer(),
           ),
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(
+              Icons.notifications_outlined,
+              color: Colors.white,
+            ),
+            onPressed: _showNotificationPanel,
+          ),
+        ],
       ),
       drawer: _buildDrawer(),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: ElevatedButton.icon(
-                    onPressed: () async {
-                      await Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const AddProductPage(),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              Color(0xFFF8F9FA),
+              Color(0xFFE9ECEF),
+            ],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+        ),
+        child: _isLoading
+            ? const Center(child: CircularProgressIndicator())
+            : _products.isEmpty
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.inventory_2,
+                          size: 64,
+                          color: Colors.grey[400],
                         ),
-                      );
-                      _loadProducts(); // Reload after adding
-                    },
-                    icon: const Icon(Icons.add),
-                    label: const Text('Add New Product'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF27AE60),
-                      minimumSize: const Size(double.infinity, 50),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Belum ada produk tersedia',
+                          style: TextStyle(
+                            fontSize: 18,
+                            color: Colors.grey[600],
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        ElevatedButton.icon(
+                          onPressed: () async {
+                            Navigator.pop(context);
+                            await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const AddProductPage(),
+                              ),
+                            );
+                            _loadProducts();
+                          },
+                          icon: const Icon(Icons.add),
+                          label: const Text('Tambah Produk Pertama'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF667EEA),
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 24,
+                              vertical: 12,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ),
-                // Order management button
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  child: ElevatedButton.icon(
-                    onPressed: () => _navigateToPage(const AdminOrdersPage()),
-                    icon: const Icon(Icons.list_alt),
-                    label: const Text('Manage Orders'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFFE74C3C),
-                      minimumSize: const Size(double.infinity, 50),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Expanded(
-                  child: _products.isEmpty
-                      ? const Center(
-                          child: Text('No products available'),
-                        )
-                      : ListView.builder(
+                  )
+                : Column(
+                    children: [
+
+
+                      // Products List
+                      Expanded(
+                        child: ListView.builder(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
                           itemCount: _products.length,
                           itemBuilder: (context, index) {
                             final product = _products[index];
-                            return Card(
-                              margin: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 8,
+                            return Container(
+                              margin: const EdgeInsets.only(bottom: 12),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(16),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.1),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
                               ),
                               child: ListTile(
-                                leading: Image.asset(
-                                  product.imageUrl,
-                                  width: 50,
-                                  height: 50,
-                                  fit: BoxFit.cover,
-                                ),
-                                title: Text(product.name),
-                                subtitle: Text(
-                                  'Price: Rp${product.price.toStringAsFixed(0)}\nStock: ${product.stock}',
-                                ),
-                                trailing: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    IconButton(
-                                      icon: const Icon(Icons.edit),
-                                      onPressed: () async {
-                                        final result = await Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) => EditProductPage(product: product),
-                                          ),
-                                        );
-                                        if (result == true) {
-                                          _loadProducts(); // Reload products after editing
-                                        }
-                                      },
+                                contentPadding: const EdgeInsets.all(16),
+                                leading: Container(
+                                  width: 60,
+                                  height: 60,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(12),
+                                    image: DecorationImage(
+                                      image: AssetImage(product.imageUrl),
+                                      fit: BoxFit.cover,
                                     ),
-                                    IconButton(
-                                      icon: const Icon(Icons.delete),
-                                      onPressed: () => _deleteProduct(product.id),
+                                  ),
+                                ),
+                                title: Text(
+                                  product.name,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 16,
+                                  ),
+                                ),
+                                subtitle: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      'Rp${_formatPrice(product.price)}',
+                                      style: const TextStyle(
+                                        color: Color(0xFF667EEA),
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          Icons.inventory_2,
+                                          size: 14,
+                                          color: product.stock > 0 ? Colors.green : Colors.red,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          'Stok: ${product.stock}',
+                                          style: TextStyle(
+                                            color: product.stock > 0 ? Colors.green : Colors.red,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                                trailing: PopupMenuButton<String>(
+                                  onSelected: (value) async {
+                                    if (value == 'edit') {
+                                      final result = await Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => EditProductPage(product: product),
+                                        ),
+                                      );
+                                      if (result == true) {
+                                        _loadProducts();
+                                      }
+                                    } else if (value == 'delete') {
+                                      _showDeleteConfirmation(product);
+                                    }
+                                  },
+                                  itemBuilder: (context) => [
+                                    const PopupMenuItem(
+                                      value: 'edit',
+                                      child: Row(
+                                        children: [
+                                          Icon(Icons.edit, color: Color(0xFF667EEA)),
+                                          SizedBox(width: 8),
+                                          Text('Edit'),
+                                        ],
+                                      ),
+                                    ),
+                                    const PopupMenuItem(
+                                      value: 'delete',
+                                      child: Row(
+                                        children: [
+                                          Icon(Icons.delete, color: Colors.red),
+                                          SizedBox(width: 8),
+                                          Text('Hapus'),
+                                        ],
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -172,9 +349,10 @@ class _AdminHomePageState extends State<AdminHomePage> {
                             );
                           },
                         ),
-                ),
-              ],
-            ),
+                      ),
+                    ],
+                  ),
+      ),
     );
   }
 
@@ -199,12 +377,12 @@ class _AdminHomePageState extends State<AdminHomePage> {
                       child: Icon(
                         Icons.admin_panel_settings,
                         size: 40,
-                        color: Color(0xFF27AE60),
+                        color: Color(0xFF667EEA),
                       ),
                     ),
                     SizedBox(height: 10),
                     Text(
-                      'Admin Panel',
+                      'Panel Admin',
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 20,
@@ -223,22 +401,8 @@ class _AdminHomePageState extends State<AdminHomePage> {
                 children: [
                   _buildDrawerItem(
                     icon: Icons.dashboard,
-                    title: 'Dashboard',
+                    title: 'Dasbor',
                     onTap: () => Navigator.pop(context),
-                  ),
-                  _buildDrawerItem(
-                    icon: Icons.inventory,
-                    title: 'Kelola Produk',
-                    onTap: () => Navigator.pop(context),
-                  ),
-                  const Divider(),
-                  _buildDrawerItem(
-                    icon: Icons.analytics,
-                    title: 'Analytics',
-                    onTap: () {
-                      Navigator.pop(context);
-                      _navigateToPage(AdminAnalyticsPage());
-                    },
                   ),
                   _buildDrawerItem(
                     icon: Icons.people,
@@ -257,15 +421,6 @@ class _AdminHomePageState extends State<AdminHomePage> {
                     },
                   ),
                   _buildDrawerItem(
-                    icon: Icons.chat,
-                    title: 'Chat Support',
-                    onTap: () {
-                      Navigator.pop(context);
-                      _navigateToPage(const AdminChatListPage());
-                    },
-                  ),
-                  const Divider(),
-                  _buildDrawerItem(
                     icon: Icons.add_box,
                     title: 'Tambah Produk',
                     onTap: () async {
@@ -279,10 +434,18 @@ class _AdminHomePageState extends State<AdminHomePage> {
                       _loadProducts();
                     },
                   ),
+                  _buildDrawerItem(
+                    icon: Icons.chat,
+                    title: 'Dukungan Chat',
+                    onTap: () {
+                      Navigator.pop(context);
+                      _navigateToPage(const AdminChatListPage());
+                    },
+                  ),
                   const Divider(),
                   _buildDrawerItem(
                     icon: Icons.logout,
-                    title: 'Logout',
+                    title: 'Keluar',
                     onTap: () {
                       Navigator.pop(context);
                       _logout();
@@ -303,7 +466,7 @@ class _AdminHomePageState extends State<AdminHomePage> {
     required VoidCallback onTap,
   }) {
     return ListTile(
-      leading: Icon(icon, color: const Color(0xFF27AE60)),
+      leading: Icon(icon, color: const Color(0xFF667EEA)),
       title: Text(
         title,
         style: const TextStyle(
@@ -314,6 +477,98 @@ class _AdminHomePageState extends State<AdminHomePage> {
       onTap: onTap,
       dense: true,
       contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+    );
+  }
+
+  Widget _buildStatCard(String title, String value, IconData icon, Color color) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Icon(
+            icon,
+            size: 32,
+            color: color,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 12,
+              color: Colors.grey[600],
+              fontWeight: FontWeight.w500,
+            ),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showDeleteConfirmation(Product product) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          title: const Text(
+            'Konfirmasi Hapus',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          content: Text(
+            'Apakah Anda yakin ingin menghapus produk "${product.name}"?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(
+                'Batal',
+                style: TextStyle(color: Colors.grey[600]),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                _deleteProduct(product.id);
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: const Text(
+                'Hapus',
+                style: TextStyle(color: Colors.white),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

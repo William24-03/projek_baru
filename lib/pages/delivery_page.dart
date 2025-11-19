@@ -22,6 +22,13 @@ class _DeliveryPageState extends State<DeliveryPage> {
   double? longitude;
   bool isGettingLocation = false;
 
+  String _formatPrice(double price) {
+    return price.toStringAsFixed(0).replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (match) => '${match[1]}.',
+    );
+  }
+
   final List<Map<String, dynamic>> deliveryMethods = [
     {
       'id': 'pickup',
@@ -185,7 +192,7 @@ class _DeliveryPageState extends State<DeliveryPage> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text('${item.productName} x${item.quantity}'),
-                          Text('Rp${(item.price * item.quantity).toStringAsFixed(0)}'),
+                          Text('Rp${_formatPrice(item.price * item.quantity)}'),
                         ],
                       ),
                     )),
@@ -194,7 +201,7 @@ class _DeliveryPageState extends State<DeliveryPage> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text('Subtotal'),
-                        Text('Rp${widget.order.totalPrice.toStringAsFixed(0)}'),
+                        Text('Rp${_formatPrice(widget.order.totalPrice)}'),
                       ],
                     ),
                   ],
@@ -328,7 +335,7 @@ class _DeliveryPageState extends State<DeliveryPage> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text('Subtotal'),
-                        Text('Rp${widget.order.totalPrice.toStringAsFixed(0)}'),
+                        Text('Rp${_formatPrice(widget.order.totalPrice)}'),
                       ],
                     ),
                     if (deliveryCost > 0) ...[
@@ -337,7 +344,7 @@ class _DeliveryPageState extends State<DeliveryPage> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                         const Text('Biaya Pengiriman'),
-                          Text('Rp${deliveryCost.toStringAsFixed(0)}'),
+                          Text('Rp${_formatPrice(deliveryCost)}'),
                         ],
                       ),
                     ],
@@ -353,7 +360,7 @@ class _DeliveryPageState extends State<DeliveryPage> {
                           ),
                         ),
                         Text(
-                          'Rp${totalPrice.toStringAsFixed(0)}',
+                          'Rp${_formatPrice(totalPrice)}',
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,

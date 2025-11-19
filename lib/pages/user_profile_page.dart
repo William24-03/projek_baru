@@ -77,7 +77,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Profile'),
-        backgroundColor: const Color(0xFF27AE60),
+        backgroundColor: const Color(0xFF667EEA),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
@@ -94,7 +94,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
             // Profile Avatar
             CircleAvatar(
               radius: 50,
-              backgroundColor: const Color(0xFF27AE60),
+              backgroundColor: const Color(0xFF667EEA),
               child: Text(
                 widget.user.name.isNotEmpty ? widget.user.name[0].toUpperCase() : 'U',
                 style: const TextStyle(
@@ -121,20 +121,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
             ),
             const SizedBox(height: 40),
 
-            // Dark Mode Toggle
-            Card(
-              child: SwitchListTile(
-                title: const Text('Dark Mode'),
-                subtitle: const Text('Toggle between light and dark theme'),
-                value: themeProvider.themeMode == ThemeMode.dark,
-                onChanged: (value) {
-                  themeProvider.setThemeMode(
-                    value ? ThemeMode.dark : ThemeMode.light,
-                  );
-                },
-                secondary: const Icon(Icons.dark_mode),
-              ),
-            ),
+
 
             const SizedBox(height: 16),
 
@@ -201,7 +188,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
                                 ? (isLoading ? null : _saveProfile)
                                 : () => setState(() => isEditing = true),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF27AE60),
+                              backgroundColor: const Color(0xFF667EEA),
                               padding: const EdgeInsets.symmetric(vertical: 12),
                             ),
                             child: isLoading
@@ -236,35 +223,7 @@ class _UserProfilePageState extends State<UserProfilePage> {
 
             const SizedBox(height: 40),
 
-            // Account Info
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Account Information',
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    ListTile(
-                      leading: const Icon(Icons.account_circle),
-                      title: const Text('Role'),
-                      subtitle: Text(widget.user.role.toUpperCase()),
-                    ),
-                    ListTile(
-                      leading: const Icon(Icons.calendar_today),
-                      title: const Text('Member Since'),
-                      subtitle: const Text('January 2024'), // Mock data
-                    ),
-                  ],
-                ),
-              ),
-            ),
+
           ],
         ),
       ),

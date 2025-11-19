@@ -181,7 +181,7 @@ class _WishlistPageState extends State<WishlistPage> {
                                   ),
                                   const SizedBox(height: 8),
                                   Text(
-                                    'Rp${product.price.toStringAsFixed(0)}',
+                                    'Rp${_formatPrice(product.price)}',
                                     style: const TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,

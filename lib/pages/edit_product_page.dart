@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+ import 'package:flutter/material.dart';
 import '../services/product_service.dart';
 import '../models/product.dart';
 
@@ -42,7 +42,7 @@ class _EditProductPageState extends State<EditProductPage> {
         categoryController.text.isEmpty ||
         unitController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please fill all fields')),
+        const SnackBar(content: Text('Harap isi semua kolom')),
       );
       return;
     }
@@ -52,7 +52,7 @@ class _EditProductPageState extends State<EditProductPage> {
 
     if (price == null || stock == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Invalid price or stock value')),
+        const SnackBar(content: Text('Harga atau nilai stok tidak valid')),
       );
       return;
     }
@@ -77,13 +77,13 @@ class _EditProductPageState extends State<EditProductPage> {
       await productService.updateProduct(widget.product.id, updatedProduct);
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Product updated successfully')),
+        const SnackBar(content: Text('Produk berhasil diperbarui')),
       );
 
       Navigator.pop(context, true); // Return true to indicate success
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to update product: $e')),
+        SnackBar(content: Text('Gagal memperbarui produk: $e')),
       );
     } finally {
       setState(() {
@@ -96,7 +96,7 @@ class _EditProductPageState extends State<EditProductPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Edit Product'),
+        title: const Text('Edit Produk'),
         backgroundColor: const Color(0xFF27AE60),
       ),
       body: SingleChildScrollView(
@@ -106,7 +106,7 @@ class _EditProductPageState extends State<EditProductPage> {
             TextField(
               controller: nameController,
               decoration: const InputDecoration(
-                labelText: 'Product Name',
+                labelText: 'Nama Produk',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -114,7 +114,7 @@ class _EditProductPageState extends State<EditProductPage> {
             TextField(
               controller: descriptionController,
               decoration: const InputDecoration(
-                labelText: 'Description',
+                labelText: 'Deskripsi',
                 border: OutlineInputBorder(),
               ),
               maxLines: 3,
@@ -123,7 +123,7 @@ class _EditProductPageState extends State<EditProductPage> {
             TextField(
               controller: priceController,
               decoration: const InputDecoration(
-                labelText: 'Price (Rp)',
+                labelText: 'Harga (Rp)',
                 border: OutlineInputBorder(),
               ),
               keyboardType: TextInputType.number,
@@ -132,7 +132,7 @@ class _EditProductPageState extends State<EditProductPage> {
             TextField(
               controller: stockController,
               decoration: const InputDecoration(
-                labelText: 'Stock Quantity',
+                labelText: 'Jumlah Stok',
                 border: OutlineInputBorder(),
               ),
               keyboardType: TextInputType.number,
@@ -141,7 +141,7 @@ class _EditProductPageState extends State<EditProductPage> {
             TextField(
               controller: imageUrlController,
               decoration: const InputDecoration(
-                labelText: 'Image URL',
+                labelText: 'URL Gambar',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -149,7 +149,7 @@ class _EditProductPageState extends State<EditProductPage> {
             TextField(
               controller: categoryController,
               decoration: const InputDecoration(
-                labelText: 'Category',
+                labelText: 'Kategori',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -157,7 +157,7 @@ class _EditProductPageState extends State<EditProductPage> {
             TextField(
               controller: unitController,
               decoration: const InputDecoration(
-                labelText: 'Unit',
+                labelText: 'Satuan',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -173,7 +173,7 @@ class _EditProductPageState extends State<EditProductPage> {
                 child: isLoading
                     ? const CircularProgressIndicator(color: Colors.white)
                     : const Text(
-                        'Update Product',
+                        'Perbarui Produk',
                         style: TextStyle(fontSize: 18),
                       ),
               ),

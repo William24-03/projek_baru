@@ -15,7 +15,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   void resetPassword() async {
     if (emailController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter your email')),
+        const SnackBar(content: Text('Silakan masukkan email Anda')),
       );
       return;
     }
@@ -29,14 +29,14 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
       await authService.forgotPassword(emailController.text);
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Password reset email sent!')),
+        const SnackBar(content: Text('Email reset kata sandi telah dikirim!')),
       );
 
       // Navigate back to login
       Navigator.pop(context);
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to send reset email: $e')),
+        SnackBar(content: Text('Gagal mengirim email reset: $e')),
       );
     } finally {
       setState(() {
@@ -66,7 +66,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
               // Title
               const Center(
                 child: Text(
-                  "Forgot Password",
+                  "Lupa Kata Sandi",
                   style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
@@ -77,8 +77,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
               const SizedBox(height: 8),
               const Center(
                 child: Text(
-                  "Enter your email address and we'll send you\n"
-                  "a link to reset your password.",
+                  "Masukkan alamat email Anda dan kami akan\n"
+                  "mengirimkan tautan untuk mereset kata sandi Anda.",
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.black54, fontSize: 14),
                 ),
@@ -92,7 +92,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                 keyboardType: TextInputType.emailAddress,
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.email_outlined),
-                  hintText: "Email address",
+                  hintText: "Alamat email",
                   filled: true,
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
@@ -111,7 +111,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                 child: ElevatedButton(
                   onPressed: isLoading ? null : resetPassword,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF27AE60),
+                    backgroundColor: const Color(0xFF667EEA),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(30),
                     ),
@@ -119,7 +119,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                   child: isLoading
                       ? const CircularProgressIndicator(color: Colors.white)
                       : const Text(
-                          "Send Reset Link",
+                          "Kirim Tautan Reset",
                           style: TextStyle(fontSize: 18, color: Colors.white),
                         ),
                 ),
@@ -131,11 +131,11 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text("Remember your password? "),
+                  const Text("Ingat kata sandi Anda? "),
                   GestureDetector(
                     onTap: () => Navigator.pop(context),
                     child: const Text(
-                      "Log In",
+                      "Masuk",
                       style: TextStyle(
                         color: Color(0xFF27AE60),
                         fontWeight: FontWeight.bold,

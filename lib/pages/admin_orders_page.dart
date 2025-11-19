@@ -15,6 +15,13 @@ class _AdminOrdersPageState extends State<AdminOrdersPage> {
   List<Order> _orders = [];
   bool _isLoading = true;
 
+  String _formatPrice(double price) {
+    return price.toStringAsFixed(0).replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (match) => '${match[1]}.',
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -33,7 +40,7 @@ class _AdminOrdersPageState extends State<AdminOrdersPage> {
         _isLoading = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to load orders: $e')),
+        SnackBar(content: Text('Gagal memuat pesanan: $e')),
       );
     }
   }
@@ -43,11 +50,11 @@ class _AdminOrdersPageState extends State<AdminOrdersPage> {
       await _orderService.updateOrderStatus(orderId, newStatus);
       _loadOrders(); // Reload orders
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Order status updated to $newStatus')),
+        SnackBar(content: Text('Status pesanan diperbarui menjadi ${_getStatusText(newStatus)}')),
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to update order status: $e')),
+        SnackBar(content: Text('Gagal memperbarui status pesanan: $e')),
       );
     }
   }
@@ -58,8 +65,25 @@ class _AdminOrdersPageState extends State<AdminOrdersPage> {
       await launch(url);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not open maps')),
+        const SnackBar(content: Text('Tidak dapat membuka peta')),
       );
+    }
+  }
+
+  String _getStatusText(String status) {
+    switch (status) {
+      case 'pending':
+        return 'Menunggu';
+      case 'confirmed':
+        return 'Dikonfirmasi';
+      case 'shipped':
+        return 'Dikirim';
+      case 'delivered':
+        return 'Diantar';
+      case 'cancelled':
+        return 'Dibatalkan';
+      default:
+        return status;
     }
   }
 
@@ -84,7 +108,7 @@ class _AdminOrdersPageState extends State<AdminOrdersPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Manage Orders'),
+        title: const Text('Kelola Pesanan'),
         backgroundColor: const Color(0xFF27AE60),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
@@ -95,7 +119,7 @@ class _AdminOrdersPageState extends State<AdminOrdersPage> {
           ? const Center(child: CircularProgressIndicator())
           : _orders.isEmpty
               ? const Center(
-                  child: Text('No orders available'),
+                  child: Text('Tidak ada pesanan tersedia'),
                 )
               : ListView.builder(
                   padding: const EdgeInsets.all(16),
@@ -129,7 +153,7 @@ class _AdminOrdersPageState extends State<AdminOrdersPage> {
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                   child: Text(
-                                    order.status.toUpperCase(),
+                                    _getStatusText(order.status),
                                     style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 12,
@@ -140,24 +164,24 @@ class _AdminOrdersPageState extends State<AdminOrdersPage> {
                               ],
                             ),
                             const SizedBox(height: 8),
-                            Text('Customer: ${order.userName}'),
-                            Text('Phone: ${order.userPhone}'),
+                            Text('Pelanggan: ${order.userName}'),
+                            Text('Telepon: ${order.userPhone}'),
                             Text(
-                              'Date: ${order.orderDate.day}/${order.orderDate.month}/${order.orderDate.year}',
+                              'Tanggal: ${order.orderDate.day}/${order.orderDate.month}/${order.orderDate.year}',
                             ),
                             if (order.deliveryMethod == 'delivery') ...[
                               const SizedBox(height: 8),
                               const Text(
-                                'Delivery Info:',
+                                'Info Pengiriman:',
                                 style: TextStyle(fontWeight: FontWeight.bold),
                               ),
-                              if (order.address != null) Text('Address: ${order.address}'),
+                              if (order.address != null) Text('Alamat: ${order.address}'),
                               if (order.latitude != null && order.longitude != null) ...[
                                 const SizedBox(height: 4),
                                 ElevatedButton.icon(
                                   onPressed: () => _openLocation(order.latitude!, order.longitude!),
                                   icon: const Icon(Icons.location_on),
-                                  label: const Text('View Location'),
+                                  label: const Text('Lihat Lokasi'),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Colors.blue,
                                     foregroundColor: Colors.white,
@@ -167,18 +191,18 @@ class _AdminOrdersPageState extends State<AdminOrdersPage> {
                             ],
                             const SizedBox(height: 8),
                             const Text(
-                              'Items:',
+                              'Barang:',
                               style: TextStyle(fontWeight: FontWeight.bold),
                             ),
                             ...order.items.map((item) => Padding(
                                   padding: const EdgeInsets.only(left: 16, top: 4),
                                   child: Text(
-                                    '${item.productName} x${item.quantity} - Rp${(item.price * item.quantity).toStringAsFixed(0)}',
+                                    '${item.productName} x${item.quantity} - Rp${_formatPrice(item.price * item.quantity)}',
                                   ),
                                 )),
                             const SizedBox(height: 8),
                             Text(
-                              'Total: Rp${order.totalAmount.toStringAsFixed(0)}',
+                              'Total: Rp${_formatPrice(order.totalAmount)}',
                               style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
@@ -187,7 +211,7 @@ class _AdminOrdersPageState extends State<AdminOrdersPage> {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              'Payment: ${order.paymentMethod.toUpperCase()}',
+                              'Pembayaran: ${order.paymentMethod.toUpperCase()}',
                               style: const TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
@@ -206,7 +230,7 @@ class _AdminOrdersPageState extends State<AdminOrdersPage> {
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: Colors.blue,
                                         ),
-                                        child: const Text('Confirm'),
+                                        child: const Text('Konfirmasi'),
                                       ),
                                     ),
                                   if (order.status == 'confirmed')
@@ -217,7 +241,7 @@ class _AdminOrdersPageState extends State<AdminOrdersPage> {
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: Colors.purple,
                                         ),
-                                        child: const Text('Ship'),
+                                        child: const Text('Kirim'),
                                       ),
                                     ),
                                   if (order.status == 'shipped')
@@ -228,7 +252,7 @@ class _AdminOrdersPageState extends State<AdminOrdersPage> {
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: Colors.green,
                                         ),
-                                        child: const Text('Deliver'),
+                                        child: const Text('Antar'),
                                       ),
                                     ),
                                   const SizedBox(height: 8),
@@ -239,7 +263,7 @@ class _AdminOrdersPageState extends State<AdminOrdersPage> {
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: Colors.red,
                                       ),
-                                      child: const Text('Cancel'),
+                                      child: const Text('Batal'),
                                     ),
                                   ),
                                 ],

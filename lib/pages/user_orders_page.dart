@@ -74,12 +74,19 @@ class _UserOrdersPageState extends State<UserOrdersPage> {
     }
   }
 
+  String _formatPrice(double price) {
+    return price.toStringAsFixed(0).replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (Match m) => '${m[1]},',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Riwayat Pesanan'),
-        backgroundColor: const Color(0xFF27AE60),
+        backgroundColor: const Color(0xFF667EEA),
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
@@ -179,7 +186,7 @@ class _UserOrdersPageState extends State<UserOrdersPage> {
                                               ),
                                             ),
                                             Text(
-                                              '${item.quantity} x Rp${item.price.toStringAsFixed(0)}',
+                                              '${item.quantity} x Rp${_formatPrice(item.price)}',
                                               style: const TextStyle(
                                                 color: Colors.grey,
                                                 fontSize: 12,
@@ -189,7 +196,7 @@ class _UserOrdersPageState extends State<UserOrdersPage> {
                                         ),
                                       ),
                                       Text(
-                                        'Rp${(item.price * item.quantity).toStringAsFixed(0)}',
+                                        'Rp${_formatPrice(item.price * item.quantity)}',
                                         style: const TextStyle(
                                           fontWeight: FontWeight.w500,
                                         ),
@@ -209,11 +216,11 @@ class _UserOrdersPageState extends State<UserOrdersPage> {
                                   ),
                                 ),
                                 Text(
-                                  'Rp${order.totalAmount.toStringAsFixed(0)}',
+                                  'Rp${_formatPrice(order.totalAmount)}',
                                   style: const TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
-                                    color: Color(0xFF27AE60),
+                                    color: Color(0xFF667EEA),
                                   ),
                                 ),
                               ],

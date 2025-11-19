@@ -14,6 +14,13 @@ class _AdminAnalyticsPageState extends State<AdminAnalyticsPage> {
   AnalyticsData? _analyticsData;
   bool _isLoading = true;
 
+  String _formatPrice(double price) {
+    return price.toStringAsFixed(0).replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (match) => '${match[1]}.',
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -32,7 +39,7 @@ class _AdminAnalyticsPageState extends State<AdminAnalyticsPage> {
         _isLoading = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to load analytics: $e')),
+        SnackBar(content: Text('Gagal memuat analitik: $e')),
       );
     }
   }
@@ -41,13 +48,13 @@ class _AdminAnalyticsPageState extends State<AdminAnalyticsPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Dashboard Analytics'),
-        backgroundColor: const Color(0xFF27AE60),
+        title: const Text('Dasbor Analitik'),
+        backgroundColor: const Color(0xFF667EEA),
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _analyticsData == null
-              ? const Center(child: Text('Failed to load data'))
+              ? const Center(child: Text('Gagal memuat data'))
               : SingleChildScrollView(
                   padding: const EdgeInsets.all(16.0),
                   child: Column(
@@ -59,7 +66,7 @@ class _AdminAnalyticsPageState extends State<AdminAnalyticsPage> {
                           Expanded(
                             child: _buildSummaryCard(
                               'Total Pendapatan',
-                              'Rp${_analyticsData!.totalRevenue.toStringAsFixed(0)}',
+                              'Rp${_formatPrice(_analyticsData!.totalRevenue)}',
                               Icons.attach_money,
                               Colors.green,
                             ),
@@ -205,7 +212,7 @@ class _AdminAnalyticsPageState extends State<AdminAnalyticsPage> {
 
   Widget _buildWeeklySalesChart() {
     if (_analyticsData == null || _analyticsData!.weeklySales.isEmpty) {
-      return const Center(child: Text('No data available'));
+      return const Center(child: Text('Tidak ada data tersedia'));
     }
 
     final maxRevenue = _analyticsData!.weeklySales
@@ -221,7 +228,7 @@ class _AdminAnalyticsPageState extends State<AdminAnalyticsPage> {
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               Text(
-                'Rp${(data.revenue / 1000).toStringAsFixed(0)}k',
+                'Rp${_formatPrice(data.revenue / 1000)}k',
                 style: const TextStyle(fontSize: 10),
               ),
               const SizedBox(height: 4),

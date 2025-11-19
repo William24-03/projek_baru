@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+ import 'package:flutter/material.dart';
 import '../services/notification_service.dart';
 
 class NotificationSettingsPage extends StatefulWidget {
@@ -113,7 +113,7 @@ class _NotificationSettingsPageState extends State<NotificationSettingsPage> {
               subtitle: const Text('Update status pesanan, konfirmasi, dan pengiriman'),
               value: _orderNotifications,
               onChanged: _updateOrderNotifications,
-              secondary: const Icon(Icons.shopping_cart, color: Color(0xFF27AE60)),
+              secondary: const Icon(Icons.shopping_cart, color: Color(0xFF667EEA)),
             ),
           ),
 

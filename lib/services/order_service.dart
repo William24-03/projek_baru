@@ -47,7 +47,7 @@ class OrderService {
         userPhone: userPhone,
         items: items,
         totalAmount: totalAmount,
-        status: 'pending',
+        status: paymentMethod == 'cod' ? 'pending' : 'paid',
         orderDate: DateTime.now(),
         deliveryMethod: deliveryMethod,
         paymentMethod: paymentMethod,
@@ -57,6 +57,12 @@ class OrderService {
       );
 
       mockOrders.add(newOrder);
+
+      // Send notification to admin if payment is made
+      if (paymentMethod != 'cod') {
+        await _sendPaymentNotificationToAdmin(newOrder);
+      }
+
       return newOrder;
     } catch (e) {
       throw Exception('Failed to create order: $e');
@@ -153,5 +159,22 @@ class OrderService {
     } catch (e) {
       throw Exception('Failed to load order: $e');
     }
+  }
+
+  // Send notification to admin when payment is made
+  Future<void> _sendPaymentNotificationToAdmin(Order order) async {
+    final notificationService = NotificationService();
+
+    final title = 'Pembayaran Baru Diterima';
+    final body = 'Pengguna ${order.userName} telah melakukan pembayaran untuk pesanan #${order.id} sebesar Rp${order.totalAmount.toStringAsFixed(0).replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (Match m) => '${m[1]},',
+    )}';
+
+    await notificationService.showOrderStatusNotification(
+      title,
+      body,
+      {'orderId': order.id, 'type': 'payment', 'amount': order.totalAmount},
+    );
   }
 }

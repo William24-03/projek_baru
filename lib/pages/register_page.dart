@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../models/user.dart';
 import 'login_page.dart';
@@ -28,14 +28,14 @@ class _RegisterPageState extends State<RegisterPage> {
         passwordController.text.isEmpty ||
         confirmPasswordController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please fill all fields')),
+        const SnackBar(content: Text('Harap isi semua kolom')),
       );
       return;
     }
 
     if (passwordController.text != confirmPasswordController.text) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Passwords do not match')),
+        const SnackBar(content: Text('Kata sandi tidak cocok')),
       );
       return;
     }
@@ -55,14 +55,14 @@ class _RegisterPageState extends State<RegisterPage> {
       );
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Registration successful for ${user.name}')),
+        SnackBar(content: Text('Pendaftaran berhasil untuk ${user.name}')),
       );
 
       // Navigate back to login
       Navigator.pop(context);
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Registration failed: $e')),
+        SnackBar(content: Text('Pendaftaran gagal: $e')),
       );
     } finally {
       setState(() {
@@ -92,7 +92,7 @@ class _RegisterPageState extends State<RegisterPage> {
               // Title
               const Center(
                 child: Text(
-                  "Sign Up",
+                  "Daftar",
                   style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
@@ -103,8 +103,8 @@ class _RegisterPageState extends State<RegisterPage> {
               const SizedBox(height: 8),
               const Center(
                 child: Text(
-                  "Create your account to start shopping\n"
-                  "fresh eggs and manage your services.",
+                  "Buat akun Anda untuk mulai berbelanja\n"
+                  "telur segar dan kelola layanan Anda.",
                   textAlign: TextAlign.center,
                   style: TextStyle(color: Colors.black54, fontSize: 14),
                 ),
@@ -117,7 +117,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 controller: nameController,
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.person_outline),
-                  hintText: "Full Name",
+                  hintText: "Nama Lengkap",
                   filled: true,
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
@@ -135,7 +135,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 keyboardType: TextInputType.emailAddress,
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.email_outlined),
-                  hintText: "Email address",
+                  hintText: "Alamat Email",
                   filled: true,
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
@@ -153,7 +153,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 keyboardType: TextInputType.phone,
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.phone_outlined),
-                  hintText: "Phone Number",
+                  hintText: "Nomor Telepon",
                   filled: true,
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
@@ -171,7 +171,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 obscureText: obscurePassword,
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.lock_outline),
-                  hintText: "Password",
+                  hintText: "Kata Sandi",
                   filled: true,
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
@@ -201,7 +201,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 obscureText: obscureConfirmPassword,
                 decoration: InputDecoration(
                   prefixIcon: const Icon(Icons.lock_outline),
-                  hintText: "Confirm Password",
+                  hintText: "Konfirmasi Kata Sandi",
                   filled: true,
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
@@ -242,7 +242,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   child: isLoading
                       ? const CircularProgressIndicator(color: Colors.white)
                       : const Text(
-                          "Sign Up",
+                          "Daftar",
                           style: TextStyle(fontSize: 18, color: Colors.white),
                         ),
                 ),
@@ -254,11 +254,11 @@ class _RegisterPageState extends State<RegisterPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text("Already have an account? "),
+                  const Text("Sudah punya akun? "),
                   GestureDetector(
                     onTap: () => Navigator.pop(context),
                     child: const Text(
-                      "Log In",
+                      "Masuk",
                       style: TextStyle(
                         color: Color(0xFFFFD700),
                         fontWeight: FontWeight.bold,
